@@ -6,8 +6,8 @@ let tray = null;
 
 function createWindow() {
   mainWindow = new BrowserWindow({
-    width: 380,
-    height: 540,
+    width: 420,
+    height: 600,
     resizable: false,
     frame: false,
     transparent: true,

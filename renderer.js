@@ -1,3 +1,50 @@
+// --- Sound effects ---
+const AudioCtx = window.AudioContext || window.webkitAudioContext;
+let audioCtx;
+
+function getAudioCtx() {
+  if (!audioCtx) audioCtx = new AudioCtx();
+  return audioCtx;
+}
+
+function playStartSound() {
+  try {
+    const ctx = getAudioCtx();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(523.25, ctx.currentTime);
+    osc.frequency.setValueAtTime(659.25, ctx.currentTime + 0.08);
+    osc.frequency.setValueAtTime(783.99, ctx.currentTime + 0.16);
+    gain.gain.setValueAtTime(0.3, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.4);
+    osc.start(ctx.currentTime);
+    osc.stop(ctx.currentTime + 0.4);
+  } catch (_) {}
+}
+
+function playEndSound() {
+  try {
+    const ctx = getAudioCtx();
+    const notes = [523.25, 659.25, 783.99, 1046.50];
+    notes.forEach((freq, i) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.type = 'triangle';
+      const t = ctx.currentTime + i * 0.2;
+      osc.frequency.setValueAtTime(freq, t);
+      gain.gain.setValueAtTime(0.3, t);
+      gain.gain.exponentialRampToValueAtTime(0.01, t + 0.3);
+      osc.start(t);
+      osc.stop(t + 0.3);
+    });
+  } catch (_) {}
+}
+
 // --- DOM elements ---
 const elMinutes = document.getElementById('minutes');
 const elSeconds = document.getElementById('seconds');
@@ -22,7 +69,7 @@ const CIRCUMFERENCE = 2 * Math.PI * 90; // ~565.48
 let mode = 'work';
 let durations = {
   work: 25 * 60,
-  shortBreak: 5 * 60,
+  shortBreak: 1 * 60,
   longBreak: 15 * 60,
 };
 let longBreakInterval = 4;
@@ -51,7 +98,7 @@ tabs.forEach((tab) => {
 // --- Settings ---
 function readSettings() {
   durations.work = Math.max(1, parseInt(setWork.value) || 25) * 60;
-  durations.shortBreak = Math.max(1, parseInt(setShort.value) || 5) * 60;
+  durations.shortBreak = Math.max(1, parseInt(setShort.value) || 1) * 60;
   durations.longBreak = Math.max(1, parseInt(setLong.value) || 15) * 60;
   longBreakInterval = Math.max(1, parseInt(setInterval.value) || 4);
 }
@@ -94,6 +141,8 @@ function startTimer() {
 
   elProgress.style.transition = 'none';
   updateProgressRing();
+
+  playStartSound();
 
   timerId = setInterval(tick, 1000);
 }
@@ -140,6 +189,8 @@ function finishSession() {
     sessionCount++;
     elSession.textContent = `已完成: ${sessionCount} 个番茄`;
   }
+
+  playEndSound();
 
   // Notify
   const titles = { work: '🍅 工作完成！', shortBreak: '☕ 短休息结束', longBreak: '🌴 长休息结束' };

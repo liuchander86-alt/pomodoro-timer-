@@ -12,7 +12,7 @@
     "productName": "番茄钟",
     "win": {
       "target": "portable",
-      "icon": "icon.ico"
+      "signAndEditExecutable": false
     }
   },
   "devDependencies": {
